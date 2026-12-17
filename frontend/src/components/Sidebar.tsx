@@ -1,5 +1,6 @@
 import { formatDayCN, parseDay } from "../lib/dates";
-import type { Battle, Campaign, Phase } from "../types";
+import { ECHELON_LABEL, FORCE_META, isUpwardFallback } from "../lib/echelon";
+import type { Battle, Campaign, Phase, RenderUnit } from "../types";
 
 interface Props {
   campaign: Campaign;
@@ -7,9 +8,35 @@ interface Props {
   date: string;
   battle: Battle | null;
   onCloseBattle: () => void;
+  unit: RenderUnit | null;
+  units: RenderUnit[];
+  zoom: number;
+  onCloseUnit: () => void;
 }
 
-export function Sidebar({ campaign, phase, date, battle, onCloseBattle }: Props) {
+function ancestry(unit: RenderUnit, units: RenderUnit[]): string[] {
+  const names: string[] = [];
+  const seen = new Set<string>();
+  let current: RenderUnit | undefined = unit;
+  while (current && !seen.has(current.id)) {
+    seen.add(current.id);
+    names.push(current.name);
+    current = current.parentId ? units.find((item) => item.id === current?.parentId) : undefined;
+  }
+  return names.reverse();
+}
+
+export function Sidebar({
+  campaign,
+  phase,
+  date,
+  battle,
+  onCloseBattle,
+  unit,
+  units,
+  zoom,
+  onCloseUnit,
+}: Props) {
   const { meta } = campaign;
   return (
     <aside className="sidebar">
@@ -38,7 +65,26 @@ export function Sidebar({ campaign, phase, date, battle, onCloseBattle }: Props)
         </section>
         <section className="phase">
           <div className="phase-date">{formatDayCN(parseDay(date))}</div>
-          {battle ? (
+          {unit ? (
+            <>
+              <button type="button" className="text-btn" onClick={onCloseUnit}>
+                {battle ? "返回战役" : "返回阶段叙述"}
+              </button>
+              <div className="phase-kicker">
+                {ECHELON_LABEL[unit.echelon ?? "army"]}
+                {unit.remainder ? " · 其余部队" : ""}
+                {isUpwardFallback(unit, zoom) ? " · 向上兼容" : ""}
+              </div>
+              <h2 className="phase-name">{unit.name}</h2>
+              {unit.force ? <p className="phase-range">力量 · {FORCE_META[unit.force].label}</p> : null}
+              <p className="summary">{ancestry(unit, units).join(" / ")}</p>
+              {unit.sector ? <p className="phase-range">{unit.sector}</p> : null}
+              {unit.role ? <p>{unit.role}</p> : null}
+              {isUpwardFallback(unit, zoom) ? (
+                <p>这一级以下没有记载。地图放大后仍停在这里，和已经记到连、营的单位混在一起画。</p>
+              ) : null}
+            </>
+          ) : battle ? (
             <>
               <button type="button" className="text-btn" onClick={onCloseBattle}>
                 返回阶段叙述

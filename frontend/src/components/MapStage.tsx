@@ -1,6 +1,7 @@
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import maplibregl, { type Map } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
+import { FLOORS, floorForZoom, type FloorId } from "../lib/echelon";
 import { frameAt } from "../lib/interpolate";
 import { buildFlowLayers, buildSceneLayers } from "../map/layers";
 import { createBaseStyle } from "../map/style";
@@ -15,6 +16,9 @@ interface Props {
   onMode: (mode: MapMode) => void;
   selectedBattleId: string | null;
   onSelectBattle: (id: string) => void;
+  selectedUnitId: string | null;
+  onSelectUnit: (id: string) => void;
+  onZoom: (zoom: number) => void;
 }
 
 const SKY_3D = {
@@ -34,12 +38,35 @@ export function MapStage({
   onMode,
   selectedBattleId,
   onSelectBattle,
+  selectedUnitId,
+  onSelectUnit,
+  onZoom,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Map | null>(null);
   const overlayRef = useRef<MapboxOverlay | null>(null);
-  const propsRef = useRef({ campaign, date, mode, selectedBattleId, onSelectBattle });
-  propsRef.current = { campaign, date, mode, selectedBattleId, onSelectBattle };
+  const propsRef = useRef({
+    campaign,
+    date,
+    mode,
+    selectedBattleId,
+    onSelectBattle,
+    selectedUnitId,
+    onSelectUnit,
+    onZoom,
+  });
+  propsRef.current = {
+    campaign,
+    date,
+    mode,
+    selectedBattleId,
+    onSelectBattle,
+    selectedUnitId,
+    onSelectUnit,
+    onZoom,
+  };
+  const [floorId, setFloorId] = useState<FloorId>("camp");
+  const lastFloorRef = useRef<FloorId | "">("");
   const [ready, setReady] = useState(false);
   const [terrainOk, setTerrainOk] = useState(true);
   const modeRef = useRef(mode);
@@ -98,8 +125,19 @@ export function MapStage({
       console.error(event.error);
     });
     map.on("click", (event) => {
-      const hit = overlay.pickObject({ x: event.point.x, y: event.point.y, radius: 5 });
-      const object = hit?.object as { id?: string; area?: unknown } | undefined;
+      const unitHit = overlay.pickObject({
+        x: event.point.x,
+        y: event.point.y,
+        radius: 16,
+        layerIds: ["unit-marks"],
+      });
+      const unit = unitHit?.object as { id?: string } | undefined;
+      if (unit?.id) {
+        propsRef.current.onSelectUnit(unit.id);
+        return;
+      }
+      const hit = overlay.pickObject({ x: event.point.x, y: event.point.y, radius: 4 });
+      const object = hit?.object as { id?: string } | undefined;
       if (hit?.layer?.id === "battle-areas" && object?.id) {
         propsRef.current.onSelectBattle(object.id);
       }
@@ -109,27 +147,38 @@ export function MapStage({
     let lastKey = "";
     let baseLayers: ReturnType<typeof buildSceneLayers> = [];
     const tick = (now: number) => {
-      const current = propsRef.current;
-      const view = mapRef.current;
-      const deck = overlayRef.current;
-      if (view && deck && view.isStyleLoaded()) {
-        const zoom = view.getZoom();
-        const showLabels = fontsReady.current;
-        const key = `${current.date}|${current.selectedBattleId}|${Math.round(zoom * 4)}|${showLabels ? 1 : 0}`;
-        if (key !== lastKey) {
-          baseLayers = buildSceneLayers(
-            current.campaign,
-            frameAt(current.campaign, current.date),
-            zoom,
-            current.selectedBattleId,
-            showLabels,
-          );
-          lastKey = key;
+      try {
+        const current = propsRef.current;
+        const view = mapRef.current;
+        const deck = overlayRef.current;
+        if (view && deck && view.isStyleLoaded()) {
+          const zoom = view.getZoom();
+          const showLabels = fontsReady.current;
+          const floor = floorForZoom(zoom);
+          if (floor.id !== lastFloorRef.current) {
+            lastFloorRef.current = floor.id;
+            setFloorId(floor.id);
+            current.onZoom(zoom);
+          }
+          const key = `${current.date}|${current.selectedBattleId}|${current.selectedUnitId}|${Math.round(zoom * 4)}|${showLabels ? 1 : 0}`;
+          if (key !== lastKey) {
+            baseLayers = buildSceneLayers(
+              current.campaign,
+              frameAt(current.campaign, current.date),
+              zoom,
+              current.selectedBattleId,
+              showLabels,
+              current.selectedUnitId,
+            );
+            lastKey = key;
+          }
+          const model = frameAt(current.campaign, current.date);
+          deck.setProps({
+            layers: [...baseLayers, ...buildFlowLayers(model.arrows, now, zoom, showLabels)],
+          });
         }
-        const model = frameAt(current.campaign, current.date);
-        deck.setProps({
-          layers: [...baseLayers, ...buildFlowLayers(model.arrows, now, zoom, showLabels)],
-        });
+      } catch (error) {
+        console.error(error);
       }
       frame = requestAnimationFrame(tick);
     };
@@ -241,9 +290,43 @@ export function MapStage({
         </div>
         {mode === "3d" ? <p className="plate-hint">拖拽旋转，右键调整俯仰</p> : null}
       </div>
+      <div className="floors" role="tablist" aria-label="建制楼层">
+        {FLOORS.map((floor) => (
+          <button
+            key={floor.id}
+            type="button"
+            role="tab"
+            aria-selected={floor.id === floorId}
+            className={floor.id === floorId ? "on" : ""}
+            onClick={() => {
+              const map = mapRef.current;
+              if (!map) return;
+              lastFloorRef.current = floor.id;
+              setFloorId(floor.id);
+              const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+              const center = map.getCenter();
+              map.easeTo({
+                zoom: floor.zoom,
+                center: floor.id === "camp" ? [127.05, 39.15] : [center.lng, center.lat],
+                bearing: modeRef.current === "3d" ? -20 : 0,
+                pitch: modeRef.current === "3d" ? 62 : 0,
+                duration: reduce ? 0 : 900,
+              });
+            }}
+          >
+            <i />
+            {floor.label}
+          </button>
+        ))}
+      </div>
       <ul className="legend">
-        <li><i className="swatch red" />志愿军 / 人民军</li>
+        <li><i className="swatch red" />中朝</li>
         <li><i className="swatch blue" />联合国军</li>
+        <li><b className="badge cpv">志</b>志愿军</li>
+        <li><b className="badge kpa">朝</b>人民军</li>
+        <li><b className="badge us">美</b>美军</li>
+        <li><b className="badge uk">英</b>英联邦</li>
+        <li><b className="badge rok">韩</b>韩军</li>
         <li><i className="swatch sand" />战线</li>
         <li><i className="swatch brass" />三八线</li>
         <li><i className="swatch ivory" />军事分界线</li>

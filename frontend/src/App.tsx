@@ -14,6 +14,8 @@ export function App() {
   const [playing, setPlaying] = useState(false);
   const [mode, setMode] = useState<MapMode>("2d");
   const [battleId, setBattleId] = useState<string | null>(null);
+  const [unitId, setUnitId] = useState<string | null>(null);
+  const [zoom, setZoom] = useState(6);
   const dateRef = useRef(date);
   const campaignRef = useRef(campaign);
   dateRef.current = date;
@@ -128,7 +130,9 @@ export function App() {
     setDate(phase.start);
     const match = campaign.battles.find((item) => item.phaseId === phase.id);
     setBattleId(match ? match.id : null);
+    setUnitId(null);
   };
+  const unit = unitId ? (model.units.find((item) => item.id === unitId) ?? null) : null;
 
   return (
     <div className="app">
@@ -140,6 +144,9 @@ export function App() {
           onMode={setMode}
           selectedBattleId={battleId}
           onSelectBattle={setBattleId}
+          selectedUnitId={unitId}
+          onSelectUnit={setUnitId}
+          onZoom={setZoom}
         />
         <Sidebar
           campaign={campaign}
@@ -147,6 +154,10 @@ export function App() {
           date={date}
           battle={battle}
           onCloseBattle={() => setBattleId(null)}
+          unit={unit}
+          units={model.units}
+          zoom={zoom}
+          onCloseUnit={() => setUnitId(null)}
         />
       </div>
       <Timeline
