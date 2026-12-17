@@ -91,6 +91,26 @@ def validate_campaign(data: Campaign) -> None:
     _check_span("军事分界线", data.lines.armistice, 2)
     parse_day(data.lines.armisticeVisibleFrom)
 
+    known_ids = {unit.id for frame in data.keyframes for unit in frame.units}
+    seen_orders: set[str] = set()
+    for order in data.orders:
+        if order.id in seen_orders:
+            raise ValueError(f"部署 id 重复: {order.id}")
+        seen_orders.add(order.id)
+        known_ids.add(order.id)
+        start_on = parse_day(order.presentFrom)
+        end_on = parse_day(order.presentTo)
+        if start_on > end_on:
+            raise ValueError(f"部署 {order.id} 的起止日期颠倒")
+        if not order.positions:
+            raise ValueError(f"部署 {order.id} 至少要有一个位置")
+        for point in order.positions:
+            parse_day(point.date)
+            _check_span(order.id, [point.position], 1)
+    for order in data.orders:
+        if order.parentId and order.parentId not in known_ids:
+            raise ValueError(f"部署 {order.id} 的上级 {order.parentId} 不存在")
+
 
 @lru_cache(maxsize=1)
 def load_campaign() -> Campaign:

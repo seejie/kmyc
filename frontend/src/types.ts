@@ -1,4 +1,7 @@
+import type { Echelon } from "./lib/echelon";
+
 export type Side = "cpv" | "kpa" | "un";
+export type { Echelon };
 export type LngLat = [number, number];
 
 export interface Meta {
@@ -46,6 +49,32 @@ export interface Unit {
   name: string;
   side: Side;
   position: LngLat;
+  echelon?: Echelon | null;
+  parentId?: string | null;
+  schematic?: boolean | null;
+  remainder?: boolean | null;
+  role?: string | null;
+  sector?: string | null;
+}
+
+export interface OrderPosition {
+  date: string;
+  position: LngLat;
+}
+
+/** A formation that appears only inside a date window, at whatever echelon is recorded. */
+export interface Order {
+  id: string;
+  name: string;
+  side: Side;
+  echelon: Echelon;
+  parentId?: string | null;
+  remainder?: boolean | null;
+  role: string;
+  sector: string;
+  presentFrom: string;
+  presentTo: string;
+  positions: OrderPosition[];
 }
 
 export interface Arrow {
@@ -87,6 +116,7 @@ export interface Campaign {
   phases: Phase[];
   keyframes: Keyframe[];
   battles: Battle[];
+  orders?: Order[];
 }
 
 export interface RenderFront {
@@ -101,6 +131,12 @@ export interface RenderUnit {
   side: Side;
   position: LngLat;
   opacity: number;
+  echelon?: Echelon | null;
+  parentId?: string | null;
+  schematic?: boolean | null;
+  remainder?: boolean | null;
+  role?: string | null;
+  sector?: string | null;
 }
 
 export interface RenderArrow {

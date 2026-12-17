@@ -11,6 +11,7 @@ import type {
   FrontLine,
   Keyframe,
   LngLat,
+  Order,
   Phase,
   RenderArrow,
   RenderFront,
@@ -161,15 +162,22 @@ function blendUnits(a: Unit[], b: Unit[], t: number): RenderUnit[] {
     const left = a.find((unit) => unit.id === id);
     const right = b.find((unit) => unit.id === id);
     if (left && right) {
+      const source = t < 0.5 ? left : right;
       out.push({
         id,
-        name: t < 0.5 ? left.name : right.name,
-        side: t < 0.5 ? left.side : right.side,
+        name: source.name,
+        side: source.side,
         position: [
           lerp(left.position[0], right.position[0], t),
           lerp(left.position[1], right.position[1], t),
         ],
         opacity: 1,
+        echelon: source.echelon,
+        parentId: source.parentId,
+        schematic: source.schematic,
+        remainder: source.remainder,
+        role: source.role,
+        sector: source.sector,
       });
     } else if (left) {
       out.push({ ...left, opacity: 1 - t });
@@ -205,6 +213,49 @@ function collectArrows(frames: Keyframe[], time: number): RenderArrow[] {
   return arrows;
 }
 
+function positionOnOrder(order: Order, time: number): LngLat {
+  const sorted = [...order.positions].sort((a, b) => parseDay(a.date) - parseDay(b.date));
+  let position = sorted[0].position;
+  for (let index = 0; index < sorted.length - 1; index += 1) {
+    const start = parseDay(sorted[index].date);
+    const end = parseDay(sorted[index + 1].date);
+    if (time < start) break;
+    if (time >= end) {
+      position = sorted[index + 1].position;
+      continue;
+    }
+    const t = start === end ? 0 : (time - start) / (end - start);
+    position = [
+      lerp(sorted[index].position[0], sorted[index + 1].position[0], t),
+      lerp(sorted[index].position[1], sorted[index + 1].position[1], t),
+    ];
+    break;
+  }
+  return position;
+}
+
+export function unitsFromOrders(orders: Order[] | undefined, iso: string): RenderUnit[] {
+  if (!orders?.length) return [];
+  const time = parseDay(iso);
+  const units: RenderUnit[] = [];
+  for (const order of orders) {
+    if (time < parseDay(order.presentFrom) || time > parseDay(order.presentTo)) continue;
+    units.push({
+      id: order.id,
+      name: order.name,
+      side: order.side,
+      position: positionOnOrder(order, time),
+      opacity: 1,
+      echelon: order.echelon,
+      parentId: order.parentId,
+      remainder: order.remainder,
+      role: order.role,
+      sector: order.sector,
+    });
+  }
+  return units;
+}
+
 export function frameAt(campaign: Campaign, iso: string): RenderModel {
   const time = parseDay(iso);
   const frames = sortedFrames(campaign);
@@ -225,7 +276,7 @@ export function frameAt(campaign: Campaign, iso: string): RenderModel {
   return {
     date: iso,
     front: blendLines(left.frontLines, right.frontLines, t),
-    units: blendUnits(left.units, right.units, t),
+    units: [...blendUnits(left.units, right.units, t), ...unitsFromOrders(campaign.orders, iso)],
     arrows: collectArrows(frames, time),
     armisticeOpacity,
     phase: phaseAt(campaign, iso),

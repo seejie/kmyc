@@ -59,11 +59,39 @@ class FrontLine(_Model):
     coordinates: list[tuple[float, float]]
 
 
+Echelon = Literal["army", "division", "regiment", "battalion", "company"]
+
+
 class Unit(_Model):
     id: str
     name: str
     side: Side
     position: tuple[float, float]
+    echelon: Echelon | None = None
+    parentId: str | None = None
+    schematic: bool | None = None
+    remainder: bool | None = None
+    role: str | None = None
+    sector: str | None = None
+
+
+class OrderPosition(_Model):
+    date: str
+    position: tuple[float, float]
+
+
+class Order(_Model):
+    id: str
+    name: str
+    side: Side
+    echelon: Echelon
+    parentId: str | None = None
+    remainder: bool | None = None
+    role: str
+    sector: str
+    presentFrom: str
+    presentTo: str
+    positions: list[OrderPosition]
 
 
 class Arrow(_Model):
@@ -105,3 +133,4 @@ class Campaign(_Model):
     phases: list[Phase]
     keyframes: list[Keyframe]
     battles: list[Battle]
+    orders: list[Order] = []

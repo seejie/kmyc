@@ -1,6 +1,7 @@
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import maplibregl, { type Map } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
+import { echelonLabelForZoom, maxEchelonRank } from "../lib/echelon";
 import { frameAt } from "../lib/interpolate";
 import { buildFlowLayers, buildSceneLayers } from "../map/layers";
 import { createBaseStyle } from "../map/style";
@@ -15,6 +16,9 @@ interface Props {
   onMode: (mode: MapMode) => void;
   selectedBattleId: string | null;
   onSelectBattle: (id: string) => void;
+  selectedUnitId: string | null;
+  onSelectUnit: (id: string) => void;
+  onZoom: (zoom: number) => void;
 }
 
 const SKY_3D = {
@@ -34,12 +38,34 @@ export function MapStage({
   onMode,
   selectedBattleId,
   onSelectBattle,
+  selectedUnitId,
+  onSelectUnit,
+  onZoom,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Map | null>(null);
   const overlayRef = useRef<MapboxOverlay | null>(null);
-  const propsRef = useRef({ campaign, date, mode, selectedBattleId, onSelectBattle });
-  propsRef.current = { campaign, date, mode, selectedBattleId, onSelectBattle };
+  const propsRef = useRef({
+    campaign,
+    date,
+    mode,
+    selectedBattleId,
+    onSelectBattle,
+    selectedUnitId,
+    onSelectUnit,
+    onZoom,
+  });
+  propsRef.current = {
+    campaign,
+    date,
+    mode,
+    selectedBattleId,
+    onSelectBattle,
+    selectedUnitId,
+    onSelectUnit,
+    onZoom,
+  };
+  const [echelonLabel, setEchelonLabel] = useState("军");
   const [ready, setReady] = useState(false);
   const [terrainOk, setTerrainOk] = useState(true);
   const modeRef = useRef(mode);
@@ -98,8 +124,19 @@ export function MapStage({
       console.error(event.error);
     });
     map.on("click", (event) => {
-      const hit = overlay.pickObject({ x: event.point.x, y: event.point.y, radius: 5 });
-      const object = hit?.object as { id?: string; area?: unknown } | undefined;
+      const unitHit = overlay.pickObject({
+        x: event.point.x,
+        y: event.point.y,
+        radius: 16,
+        layerIds: ["unit-marks"],
+      });
+      const unit = unitHit?.object as { id?: string } | undefined;
+      if (unit?.id) {
+        propsRef.current.onSelectUnit(unit.id);
+        return;
+      }
+      const hit = overlay.pickObject({ x: event.point.x, y: event.point.y, radius: 4 });
+      const object = hit?.object as { id?: string } | undefined;
       if (hit?.layer?.id === "battle-areas" && object?.id) {
         propsRef.current.onSelectBattle(object.id);
       }
@@ -107,6 +144,7 @@ export function MapStage({
 
     let frame = 0;
     let lastKey = "";
+    let lastRank = -1;
     let baseLayers: ReturnType<typeof buildSceneLayers> = [];
     const tick = (now: number) => {
       const current = propsRef.current;
@@ -115,7 +153,13 @@ export function MapStage({
       if (view && deck && view.isStyleLoaded()) {
         const zoom = view.getZoom();
         const showLabels = fontsReady.current;
-        const key = `${current.date}|${current.selectedBattleId}|${Math.round(zoom * 4)}|${showLabels ? 1 : 0}`;
+        const rank = maxEchelonRank(zoom);
+        if (rank !== lastRank) {
+          lastRank = rank;
+          setEchelonLabel(echelonLabelForZoom(zoom));
+          current.onZoom(zoom);
+        }
+        const key = `${current.date}|${current.selectedBattleId}|${current.selectedUnitId}|${Math.round(zoom * 4)}|${showLabels ? 1 : 0}`;
         if (key !== lastKey) {
           baseLayers = buildSceneLayers(
             current.campaign,
@@ -123,6 +167,7 @@ export function MapStage({
             zoom,
             current.selectedBattleId,
             showLabels,
+            current.selectedUnitId,
           );
           lastKey = key;
         }
@@ -239,6 +284,10 @@ export function MapStage({
             三维沙盘
           </button>
         </div>
+        <p className="plate-hint">
+          建制 {echelonLabel}
+          {echelonLabel === "连" ? " · 没有记载的停在上级" : " · 放大看更小单位"}
+        </p>
         {mode === "3d" ? <p className="plate-hint">拖拽旋转，右键调整俯仰</p> : null}
       </div>
       <ul className="legend">

@@ -1,7 +1,8 @@
 import type { Layer } from "@deck.gl/core";
 import { PathLayer, PolygonLayer, ScatterplotLayer, TextLayer } from "@deck.gl/layers";
+import { ECHELON_RANK, visibleUnitIds, type Echelon } from "../lib/echelon";
 import { battleActive, dashLine, sliceByFraction } from "../lib/interpolate";
-import type { Campaign, LngLat, RenderArrow, RenderModel, Side } from "../types";
+import type { Campaign, LngLat, RenderArrow, RenderModel, RenderUnit, Side } from "../types";
 
 const RED: [number, number, number] = [198, 68, 54];
 const BLUE: [number, number, number] = [66, 132, 198];
@@ -20,13 +21,54 @@ function withAlpha(rgb: [number, number, number], alpha: number): [number, numbe
   return [rgb[0], rgb[1], rgb[2], Math.round(alpha)];
 }
 
+function markerRadius(echelon?: Echelon | null): number {
+  const rank = echelon ? ECHELON_RANK[echelon] : 0;
+  return [7, 6, 5.2, 4.2, 3.4][rank] ?? 6;
+}
+
+function labelSize(echelon?: Echelon | null): number {
+  const rank = echelon ? ECHELON_RANK[echelon] : 0;
+  return [15, 14, 13, 12, 12][rank] ?? 13;
+}
+
+/** Stack labels that would sit on the same spot, and keep the dots on the position. */
+function labelOffsets(units: RenderUnit[], zoom: number): Map<string, [number, number]> {
+  const thresh = (18 * 360) / (512 * 2 ** zoom);
+  const sorted = [...units].sort(
+    (a, b) => b.position[1] - a.position[1] || a.position[0] - b.position[0],
+  );
+  const occupied: { lng: number; lat: number; row: number }[] = [];
+  const offsets = new Map<string, [number, number]>();
+  for (const unit of sorted) {
+    let row = 0;
+    while (
+      row < 10 &&
+      occupied.some(
+        (item) =>
+          Math.abs(item.lng - unit.position[0]) < thresh &&
+          Math.abs(item.lat - unit.position[1]) < thresh &&
+          item.row === row,
+      )
+    ) {
+      row += 1;
+    }
+    occupied.push({ lng: unit.position[0], lat: unit.position[1], row });
+    offsets.set(unit.id, [12, -row * 15]);
+  }
+  return offsets;
+}
+
 export function buildSceneLayers(
   campaign: Campaign,
   model: RenderModel,
   zoom: number,
   selectedBattleId: string | null,
   labels = true,
+  selectedUnitId: string | null = null,
 ): Layer[] {
+  const visible = visibleUnitIds(model.units, zoom);
+  const units = model.units.filter((unit) => visible.has(unit.id));
+  const offsets = labelOffsets(units, zoom);
   const places = campaign.places.filter((place) => {
     if (place.rank <= 0) return zoom < 7.1;
     if (place.rank === 1) return true;
@@ -100,29 +142,32 @@ export function buildSceneLayers(
       autoHighlight: true,
       highlightColor: [198, 163, 106, 48],
     }),
-    new ScatterplotLayer({
+    new ScatterplotLayer<RenderUnit>({
       id: "unit-marks",
-      data: model.units,
+      data: units,
       getPosition: (unit) => unit.position,
       getFillColor: (unit) => withAlpha(sideColor(unit.side), 230 * unit.opacity),
-      getLineColor: [8, 10, 8, 220],
+      getLineColor: (unit) => (unit.id === selectedUnitId ? [239, 231, 216, 240] : [8, 10, 8, 220]),
       stroked: true,
       filled: true,
       lineWidthMinPixels: 1,
-      getRadius: 5,
+      getLineWidth: (unit) => (unit.id === selectedUnitId ? 3 : 1),
+      lineWidthUnits: "pixels",
+      getRadius: (unit) => markerRadius(unit.echelon) + (unit.id === selectedUnitId ? 2 : 0),
       radiusUnits: "pixels",
+      pickable: true,
     }),
     ...(labels
       ? [
     new TextLayer({
       id: "unit-names",
-      data: model.units,
+      data: units,
       getText: (unit) => unit.name,
       getPosition: (unit) => unit.position,
-      getPixelOffset: [12, 0],
+      getPixelOffset: (unit) => offsets.get(unit.id) ?? [12, 0],
       getTextAnchor: "start",
       getAlignmentBaseline: "center",
-      getSize: 13,
+      getSize: (unit) => labelSize(unit.echelon),
       sizeUnits: "pixels",
       getColor: (unit) => withAlpha(sideColor(unit.side), 235 * unit.opacity),
       fontFamily: FONT,

@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { daySpan, parseDay, playDaysPerSecond } from "./dates";
+import { visibleUnitIds } from "./echelon";
 import {
   bearingDeg,
   dashLine,
@@ -104,6 +105,23 @@ describe("campaign frames", () => {
     const high = Math.max(avg(before!), avg(after!));
     expect(avg(mid!)).toBeGreaterThan(low);
     expect(avg(mid!)).toBeLessThan(high);
+  });
+
+  it("mixes company, battalion and division markers on 25 October 1950", () => {
+    const frame = frameAt(campaign, "1950-10-25");
+    const close = visibleUnitIds(frame.units, 9);
+    expect(close.has("cpv-40-118-recon")).toBe(true);
+    expect(close.has("cpv-40-118-354-2")).toBe(true);
+    expect(close.has("cpv-40-119")).toBe(true);
+    expect(close.has("cpv-40-118")).toBe(false);
+    expect(close.has("cpv-40")).toBe(false);
+    const regiments = visibleUnitIds(frame.units, 7.6);
+    expect(regiments.has("cpv-40-118-354")).toBe(true);
+    expect(regiments.has("cpv-40-118-354-2")).toBe(false);
+    expect(regiments.has("cpv-40-118-recon")).toBe(false);
+    expect(frameAt(campaign, "1950-10-19").units.some((unit) => unit.id === "cpv-40-118-recon")).toBe(
+      false,
+    );
   });
 
   it("shows the armistice line only near the end", () => {
