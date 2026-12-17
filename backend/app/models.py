@@ -59,7 +59,8 @@ class FrontLine(_Model):
     coordinates: list[tuple[float, float]]
 
 
-Echelon = Literal["army", "division", "regiment", "battalion", "company"]
+Echelon = Literal["camp", "army", "division", "brigade", "regiment", "battalion", "company"]
+Force = Literal["cpv", "kpa", "us", "uk", "rok", "un"]
 
 
 class Unit(_Model):
@@ -73,6 +74,7 @@ class Unit(_Model):
     remainder: bool | None = None
     role: str | None = None
     sector: str | None = None
+    force: Force | None = None
 
 
 class OrderPosition(_Model):
@@ -87,6 +89,7 @@ class Order(_Model):
     echelon: Echelon
     parentId: str | None = None
     remainder: bool | None = None
+    force: Force | None = None
     role: str
     sector: str
     presentFrom: str

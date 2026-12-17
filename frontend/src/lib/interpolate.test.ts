@@ -109,13 +109,17 @@ describe("campaign frames", () => {
 
   it("mixes company, battalion and division markers on 25 October 1950", () => {
     const frame = frameAt(campaign, "1950-10-25");
-    const close = visibleUnitIds(frame.units, 9);
+    const camps = visibleUnitIds(frame.units, 6.2);
+    expect(camps.has("camp-cpv")).toBe(true);
+    expect(camps.has("camp-un")).toBe(true);
+    expect(camps.has("cpv-40")).toBe(false);
+    const close = visibleUnitIds(frame.units, 9.8);
     expect(close.has("cpv-40-118-recon")).toBe(true);
     expect(close.has("cpv-40-118-354-2")).toBe(true);
     expect(close.has("cpv-40-119")).toBe(true);
     expect(close.has("cpv-40-118")).toBe(false);
     expect(close.has("cpv-40")).toBe(false);
-    const regiments = visibleUnitIds(frame.units, 7.6);
+    const regiments = visibleUnitIds(frame.units, 8.35);
     expect(regiments.has("cpv-40-118-354")).toBe(true);
     expect(regiments.has("cpv-40-118-354-2")).toBe(false);
     expect(regiments.has("cpv-40-118-recon")).toBe(false);

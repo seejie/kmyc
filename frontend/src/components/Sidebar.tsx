@@ -1,5 +1,5 @@
 import { formatDayCN, parseDay } from "../lib/dates";
-import { ECHELON_LABEL, isUpwardFallback } from "../lib/echelon";
+import { ECHELON_LABEL, FORCE_META, isUpwardFallback } from "../lib/echelon";
 import type { Battle, Campaign, Phase, RenderUnit } from "../types";
 
 interface Props {
@@ -76,6 +76,7 @@ export function Sidebar({
                 {isUpwardFallback(unit, zoom) ? " · 向上兼容" : ""}
               </div>
               <h2 className="phase-name">{unit.name}</h2>
+              {unit.force ? <p className="phase-range">力量 · {FORCE_META[unit.force].label}</p> : null}
               <p className="summary">{ancestry(unit, units).join(" / ")}</p>
               {unit.sector ? <p className="phase-range">{unit.sector}</p> : null}
               {unit.role ? <p>{unit.role}</p> : null}

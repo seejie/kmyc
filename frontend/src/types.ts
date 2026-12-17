@@ -1,7 +1,7 @@
-import type { Echelon } from "./lib/echelon";
+import type { Echelon, Force } from "./lib/echelon";
 
 export type Side = "cpv" | "kpa" | "un";
-export type { Echelon };
+export type { Echelon, Force };
 export type LngLat = [number, number];
 
 export interface Meta {
@@ -55,6 +55,7 @@ export interface Unit {
   remainder?: boolean | null;
   role?: string | null;
   sector?: string | null;
+  force?: Force | null;
 }
 
 export interface OrderPosition {
@@ -70,6 +71,7 @@ export interface Order {
   echelon: Echelon;
   parentId?: string | null;
   remainder?: boolean | null;
+  force?: Force | null;
   role: string;
   sector: string;
   presentFrom: string;
@@ -137,6 +139,7 @@ export interface RenderUnit {
   remainder?: boolean | null;
   role?: string | null;
   sector?: string | null;
+  force?: Force | null;
 }
 
 export interface RenderArrow {

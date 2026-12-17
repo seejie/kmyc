@@ -356,8 +356,8 @@
       "kicker": "战役",
       "marker": true,
       "narration": [
-        "1950年10月25日至11月5日。西线第40军在温井、两水洞打韩第6师，第39军在云山打美骑1师和第1师，第38军沿熙川、球场打到院里。东线第42军在黄草岭、赴战岭挡住美第10军和韩军。",
-        "地图按建制缩放：缩小看军，放大依次看到师、团、营、连。哪一级没有记载，就停在上一级，所以同一画面里会同时出现连、团和师。点单位可看任务和阵地。点位是地段中心，不是战壕坐标。"
+        "1950年10月25日至11月5日。最远只见中朝和联合国军两个阵营。放大到军，志愿军各军和朝鲜人民军分开；再放大到师、旅，才看见第118师、韩第6师、英联邦第27旅。",
+        "没有记载的级别停在上一级。点单位可看力量、隶属、阵地和任务。点位是地段中心，不是战壕坐标。"
       ]
     },
     {
@@ -445,25 +445,28 @@
       "units": [
         {
           "id": "kpa-1",
-          "name": "人民军",
+          "name": "朝鲜人民军",
           "side": "kpa",
           "position": [
             126.6,
             38.72
           ],
           "echelon": "army",
-          "schematic": true
+          "force": "kpa",
+          "parentId": "camp-cpv"
         },
         {
           "id": "un-rok",
-          "name": "韩国军",
+          "name": "韩军",
           "side": "un",
           "position": [
             127.25,
             37.42
           ],
           "echelon": "army",
-          "schematic": true
+          "schematic": true,
+          "force": "rok",
+          "parentId": "camp-un"
         }
       ],
       "arrows": []
@@ -521,7 +524,9 @@
             125.05,
             40.55
           ],
-          "echelon": "army"
+          "echelon": "army",
+          "force": "cpv",
+          "parentId": "camp-cpv"
         },
         {
           "id": "cpv-39",
@@ -531,7 +536,9 @@
             125.78,
             40.7
           ],
-          "echelon": "army"
+          "echelon": "army",
+          "force": "cpv",
+          "parentId": "camp-cpv"
         },
         {
           "id": "cpv-40",
@@ -541,7 +548,9 @@
             126.48,
             40.82
           ],
-          "echelon": "army"
+          "echelon": "army",
+          "force": "cpv",
+          "parentId": "camp-cpv"
         },
         {
           "id": "cpv-42",
@@ -551,40 +560,46 @@
             127.38,
             40.62
           ],
-          "echelon": "army"
+          "echelon": "army",
+          "force": "cpv",
+          "parentId": "camp-cpv"
         },
         {
           "id": "kpa-1",
-          "name": "人民军",
+          "name": "朝鲜人民军",
           "side": "kpa",
           "position": [
             126.55,
             39.48
           ],
           "echelon": "army",
-          "schematic": true
+          "force": "kpa",
+          "parentId": "camp-cpv"
         },
         {
           "id": "un-8",
-          "name": "第八集团军",
+          "name": "美第8集团军",
           "side": "un",
           "position": [
             125.85,
             39.52
           ],
           "echelon": "army",
-          "schematic": true
+          "force": "us",
+          "parentId": "camp-un"
         },
         {
           "id": "un-rok",
-          "name": "韩国军",
+          "name": "韩军",
           "side": "un",
           "position": [
             126.95,
             39.62
           ],
           "echelon": "army",
-          "schematic": true
+          "schematic": true,
+          "force": "rok",
+          "parentId": "camp-un"
         }
       ],
       "arrows": [
@@ -723,7 +738,9 @@
             125.65,
             39.98
           ],
-          "echelon": "army"
+          "echelon": "army",
+          "force": "cpv",
+          "parentId": "camp-cpv"
         },
         {
           "id": "cpv-39",
@@ -733,7 +750,9 @@
             126.15,
             40.12
           ],
-          "echelon": "army"
+          "echelon": "army",
+          "force": "cpv",
+          "parentId": "camp-cpv"
         },
         {
           "id": "cpv-40",
@@ -743,7 +762,9 @@
             126.68,
             40.02
           ],
-          "echelon": "army"
+          "echelon": "army",
+          "force": "cpv",
+          "parentId": "camp-cpv"
         },
         {
           "id": "cpv-42",
@@ -753,40 +774,46 @@
             127.45,
             39.82
           ],
-          "echelon": "army"
+          "echelon": "army",
+          "force": "cpv",
+          "parentId": "camp-cpv"
         },
         {
           "id": "kpa-1",
-          "name": "人民军",
+          "name": "朝鲜人民军",
           "side": "kpa",
           "position": [
             126.25,
             39.32
           ],
           "echelon": "army",
-          "schematic": true
+          "force": "kpa",
+          "parentId": "camp-cpv"
         },
         {
           "id": "un-8",
-          "name": "第八集团军",
+          "name": "美第8集团军",
           "side": "un",
           "position": [
             125.72,
             39.08
           ],
           "echelon": "army",
-          "schematic": true
+          "force": "us",
+          "parentId": "camp-un"
         },
         {
           "id": "un-rok",
-          "name": "韩国军",
+          "name": "韩军",
           "side": "un",
           "position": [
             127.15,
             38.98
           ],
           "echelon": "army",
-          "schematic": true
+          "schematic": true,
+          "force": "rok",
+          "parentId": "camp-un"
         }
       ],
       "arrows": [
@@ -904,7 +931,9 @@
             126.2,
             38.48
           ],
-          "echelon": "army"
+          "echelon": "army",
+          "force": "cpv",
+          "parentId": "camp-cpv"
         },
         {
           "id": "cpv-39",
@@ -914,7 +943,9 @@
             126.9,
             38.58
           ],
-          "echelon": "army"
+          "echelon": "army",
+          "force": "cpv",
+          "parentId": "camp-cpv"
         },
         {
           "id": "cpv-40",
@@ -924,7 +955,9 @@
             127.5,
             38.72
           ],
-          "echelon": "army"
+          "echelon": "army",
+          "force": "cpv",
+          "parentId": "camp-cpv"
         },
         {
           "id": "cpv-42",
@@ -934,40 +967,46 @@
             128.15,
             38.82
           ],
-          "echelon": "army"
+          "echelon": "army",
+          "force": "cpv",
+          "parentId": "camp-cpv"
         },
         {
           "id": "kpa-1",
-          "name": "人民军",
+          "name": "朝鲜人民军",
           "side": "kpa",
           "position": [
             126.0,
             38.22
           ],
           "echelon": "army",
-          "schematic": true
+          "force": "kpa",
+          "parentId": "camp-cpv"
         },
         {
           "id": "un-8",
-          "name": "第八集团军",
+          "name": "美第8集团军",
           "side": "un",
           "position": [
             126.55,
             37.58
           ],
           "echelon": "army",
-          "schematic": true
+          "force": "us",
+          "parentId": "camp-un"
         },
         {
           "id": "un-rok",
-          "name": "韩国军",
+          "name": "韩军",
           "side": "un",
           "position": [
             127.7,
             37.72
           ],
           "echelon": "army",
-          "schematic": true
+          "schematic": true,
+          "force": "rok",
+          "parentId": "camp-un"
         }
       ],
       "arrows": []
@@ -1029,7 +1068,9 @@
             127.22,
             38.52
           ],
-          "echelon": "army"
+          "echelon": "army",
+          "force": "cpv",
+          "parentId": "camp-cpv"
         },
         {
           "id": "cpv-12",
@@ -1039,7 +1080,9 @@
             127.72,
             38.58
           ],
-          "echelon": "army"
+          "echelon": "army",
+          "force": "cpv",
+          "parentId": "camp-cpv"
         },
         {
           "id": "un-7",
@@ -1048,7 +1091,10 @@
           "position": [
             127.58,
             38.08
-          ]
+          ],
+          "echelon": "division",
+          "force": "us",
+          "parentId": "camp-un"
         },
         {
           "id": "un-rok2",
@@ -1057,7 +1103,10 @@
           "position": [
             127.05,
             38.0
-          ]
+          ],
+          "echelon": "division",
+          "force": "rok",
+          "parentId": "camp-un"
         }
       ],
       "arrows": [
@@ -1162,7 +1211,9 @@
             127.2,
             38.58
           ],
-          "echelon": "army"
+          "echelon": "army",
+          "force": "cpv",
+          "parentId": "camp-cpv"
         },
         {
           "id": "cpv-12",
@@ -1172,18 +1223,21 @@
             127.75,
             38.64
           ],
-          "echelon": "army"
+          "echelon": "army",
+          "force": "cpv",
+          "parentId": "camp-cpv"
         },
         {
           "id": "kpa-1",
-          "name": "人民军",
+          "name": "朝鲜人民军",
           "side": "kpa",
           "position": [
             126.35,
             38.25
           ],
           "echelon": "army",
-          "schematic": true
+          "force": "kpa",
+          "parentId": "camp-cpv"
         },
         {
           "id": "un-7",
@@ -1192,7 +1246,10 @@
           "position": [
             127.55,
             38.02
-          ]
+          ],
+          "echelon": "division",
+          "force": "us",
+          "parentId": "camp-un"
         },
         {
           "id": "un-rok2",
@@ -1201,7 +1258,10 @@
           "position": [
             126.85,
             37.7
-          ]
+          ],
+          "echelon": "division",
+          "force": "rok",
+          "parentId": "camp-un"
         }
       ],
       "arrows": []
@@ -1265,11 +1325,11 @@
         125.88,
         40.3
       ],
-      "zoom": 8.15,
-      "summary": "两水洞、温井一线。打开后先看到营，再放大能看到侦察连。",
+      "zoom": 7.7,
+      "summary": "两水洞、温井一线。打开后先落在师、旅这一层。",
       "narration": [
-        "镜头落在两水洞。第118师的三个团和第360团按记载展开，第119师没有团级阵地，所以师标还在。",
-        "再放大到连，只有写明了的118师侦察连会单独出现。其余营不再拆。"
+        "镜头落在两水洞一带，建制停在师和旅：第118师、第119师、韩军各师、英联邦第27旅。",
+        "再点左侧楼层到团、营、连。只有写明了的单位会再拆开，例如118师侦察连。"
       ],
       "area": [
         [
@@ -1371,8 +1431,146 @@
   ],
   "orders": [
     {
+      "id": "camp-cpv",
+      "name": "中朝",
+      "side": "cpv",
+      "force": "cpv",
+      "echelon": "camp",
+      "role": "志愿军与朝鲜人民军合为一个阵营。缩放到军，才分开各军和人民军。点位是阵营重心，不是司令部。",
+      "sector": "战线北侧",
+      "presentFrom": "1950-06-25",
+      "presentTo": "1953-07-27",
+      "positions": [
+        {
+          "date": "1950-06-25",
+          "position": [
+            126.6,
+            40.7
+          ]
+        },
+        {
+          "date": "1950-10-19",
+          "position": [
+            126.3,
+            40.95
+          ]
+        },
+        {
+          "date": "1950-11-05",
+          "position": [
+            126.5,
+            40.35
+          ]
+        },
+        {
+          "date": "1951-07-10",
+          "position": [
+            127.1,
+            38.85
+          ]
+        },
+        {
+          "date": "1952-10-14",
+          "position": [
+            127.3,
+            38.75
+          ]
+        },
+        {
+          "date": "1953-07-27",
+          "position": [
+            127.25,
+            38.72
+          ]
+        }
+      ]
+    },
+    {
+      "id": "camp-un",
+      "name": "联合国军",
+      "side": "un",
+      "force": "un",
+      "echelon": "camp",
+      "role": "美军、英联邦部队和韩军合为一个阵营。缩放到军看到集团军，再放大才分开师、旅和团。点位是阵营重心。",
+      "sector": "战线南侧",
+      "presentFrom": "1950-06-25",
+      "presentTo": "1953-07-27",
+      "positions": [
+        {
+          "date": "1950-06-25",
+          "position": [
+            127.5,
+            36.6
+          ]
+        },
+        {
+          "date": "1950-10-19",
+          "position": [
+            126.9,
+            39.15
+          ]
+        },
+        {
+          "date": "1950-11-05",
+          "position": [
+            126.6,
+            38.7
+          ]
+        },
+        {
+          "date": "1951-07-10",
+          "position": [
+            127.4,
+            37.55
+          ]
+        },
+        {
+          "date": "1952-10-14",
+          "position": [
+            127.45,
+            37.7
+          ]
+        },
+        {
+          "date": "1953-07-27",
+          "position": [
+            127.4,
+            37.65
+          ]
+        }
+      ]
+    },
+    {
+      "id": "uk-27",
+      "name": "英联邦第27旅",
+      "side": "un",
+      "force": "uk",
+      "echelon": "brigade",
+      "parentId": "un-8",
+      "role": "10月底进至定州、宣川。11月4日，旅属一个榴弹炮营在上杨五里被第39军歼灭。各营没有分开记载，所以标停在旅。点位是地段中心。",
+      "sector": "定州、宣川至上杨五里",
+      "presentFrom": "1950-10-25",
+      "presentTo": "1950-11-05",
+      "positions": [
+        {
+          "date": "1950-10-25",
+          "position": [
+            125.22,
+            39.68
+          ]
+        },
+        {
+          "date": "1950-11-05",
+          "position": [
+            125.48,
+            39.52
+          ]
+        }
+      ]
+    },
+    {
       "id": "cpv-40-118",
-      "name": "第118师",
+      "name": "第40军第118师",
       "side": "cpv",
       "echelon": "division",
       "parentId": "cpv-40",
@@ -1395,7 +1593,8 @@
             40.2
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-40-118-354",
@@ -1422,7 +1621,8 @@
             40.18
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-40-118-354-1",
@@ -1449,7 +1649,8 @@
             40.2
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-40-118-354-3",
@@ -1476,7 +1677,8 @@
             40.16
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-40-118-354-2",
@@ -1503,7 +1705,8 @@
             40.18
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-40-118-353",
@@ -1530,7 +1733,8 @@
             40.24
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-40-118-353-1",
@@ -1557,7 +1761,8 @@
             40.26
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-40-118-353-3",
@@ -1584,7 +1789,8 @@
             40.22
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-40-118-353-2",
@@ -1611,7 +1817,8 @@
             40.23
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-40-118-352",
@@ -1639,7 +1846,8 @@
           ]
         }
       ],
-      "remainder": true
+      "remainder": true,
+      "force": "cpv"
     },
     {
       "id": "cpv-40-118-352-3",
@@ -1666,7 +1874,8 @@
             40.21
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-40-118-recon",
@@ -1693,11 +1902,12 @@
             40.26
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-40-119",
-      "name": "第119师",
+      "name": "第40军第119师",
       "side": "cpv",
       "echelon": "division",
       "parentId": "cpv-40",
@@ -1720,11 +1930,12 @@
             40.08
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-40-120",
-      "name": "第120师其余",
+      "name": "第40军第120师其余",
       "side": "cpv",
       "echelon": "division",
       "parentId": "cpv-40",
@@ -1748,7 +1959,8 @@
           ]
         }
       ],
-      "remainder": true
+      "remainder": true,
+      "force": "cpv"
     },
     {
       "id": "cpv-40-120-360",
@@ -1776,7 +1988,8 @@
           ]
         }
       ],
-      "remainder": true
+      "remainder": true,
+      "force": "cpv"
     },
     {
       "id": "cpv-40-120-360-1",
@@ -1803,11 +2016,12 @@
             40.04
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-39-115",
-      "name": "第115师",
+      "name": "第39军第115师",
       "side": "cpv",
       "echelon": "division",
       "parentId": "cpv-39",
@@ -1830,11 +2044,12 @@
             39.95
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-39-116",
-      "name": "第116师",
+      "name": "第39军第116师",
       "side": "cpv",
       "echelon": "division",
       "parentId": "cpv-39",
@@ -1857,11 +2072,12 @@
             40.02
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-39-117",
-      "name": "第117师",
+      "name": "第39军第117师",
       "side": "cpv",
       "echelon": "division",
       "parentId": "cpv-39",
@@ -1884,11 +2100,12 @@
             39.98
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-38-112",
-      "name": "第112师",
+      "name": "第38军第112师",
       "side": "cpv",
       "echelon": "division",
       "parentId": "cpv-38",
@@ -1911,11 +2128,12 @@
             39.8
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-38-113",
-      "name": "第113师",
+      "name": "第38军第113师",
       "side": "cpv",
       "echelon": "division",
       "parentId": "cpv-38",
@@ -1938,11 +2156,12 @@
             39.88
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-38-114",
-      "name": "第114师",
+      "name": "第38军第114师",
       "side": "cpv",
       "echelon": "division",
       "parentId": "cpv-38",
@@ -1965,11 +2184,12 @@
             39.95
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-42-125",
-      "name": "第125师",
+      "name": "第42军第125师",
       "side": "cpv",
       "echelon": "division",
       "parentId": "cpv-42",
@@ -1992,11 +2212,12 @@
             39.76
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-42-124",
-      "name": "第124师其余",
+      "name": "第42军第124师其余",
       "side": "cpv",
       "echelon": "division",
       "parentId": "cpv-42",
@@ -2020,7 +2241,8 @@
           ]
         }
       ],
-      "remainder": true
+      "remainder": true,
+      "force": "cpv"
     },
     {
       "id": "cpv-42-124-bn",
@@ -2047,11 +2269,12 @@
             40.18
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-42-126",
-      "name": "第126师其余",
+      "name": "第42军第126师其余",
       "side": "cpv",
       "echelon": "division",
       "parentId": "cpv-42",
@@ -2075,7 +2298,8 @@
           ]
         }
       ],
-      "remainder": true
+      "remainder": true,
+      "force": "cpv"
     },
     {
       "id": "cpv-42-126-376",
@@ -2102,7 +2326,8 @@
             40.32
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-50",
@@ -2128,11 +2353,12 @@
             39.85
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-50-148",
-      "name": "第148师",
+      "name": "第50军第148师",
       "side": "cpv",
       "echelon": "division",
       "parentId": "cpv-50",
@@ -2155,11 +2381,12 @@
             40.48
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-50-150",
-      "name": "第150师",
+      "name": "第50军第150师",
       "side": "cpv",
       "echelon": "division",
       "parentId": "cpv-50",
@@ -2182,7 +2409,8 @@
             39.7
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "cpv-66",
@@ -2208,7 +2436,8 @@
             39.9
           ]
         }
-      ]
+      ],
+      "force": "cpv"
     },
     {
       "id": "rok-6",
@@ -2234,7 +2463,8 @@
             39.9
           ]
         }
-      ]
+      ],
+      "force": "rok"
     },
     {
       "id": "rok-6-2",
@@ -2262,7 +2492,8 @@
           ]
         }
       ],
-      "remainder": true
+      "remainder": true,
+      "force": "rok"
     },
     {
       "id": "rok-6-2-3",
@@ -2289,7 +2520,8 @@
             40.12
           ]
         }
-      ]
+      ],
+      "force": "rok"
     },
     {
       "id": "rok-6-7",
@@ -2316,7 +2548,8 @@
             40.5
           ]
         }
-      ]
+      ],
+      "force": "rok"
     },
     {
       "id": "rok-6-19",
@@ -2343,7 +2576,8 @@
             40.08
           ]
         }
-      ]
+      ],
+      "force": "rok"
     },
     {
       "id": "rok-8-10",
@@ -2370,7 +2604,8 @@
             39.95
           ]
         }
-      ]
+      ],
+      "force": "rok"
     },
     {
       "id": "rok-8",
@@ -2397,7 +2632,8 @@
           ]
         }
       ],
-      "remainder": true
+      "remainder": true,
+      "force": "rok"
     },
     {
       "id": "rok-1",
@@ -2424,7 +2660,8 @@
           ]
         }
       ],
-      "remainder": true
+      "remainder": true,
+      "force": "rok"
     },
     {
       "id": "rok-1-12",
@@ -2451,7 +2688,8 @@
             39.92
           ]
         }
-      ]
+      ],
+      "force": "rok"
     },
     {
       "id": "rok-1-15",
@@ -2478,7 +2716,8 @@
             39.9
           ]
         }
-      ]
+      ],
+      "force": "rok"
     },
     {
       "id": "us-cav-8",
@@ -2505,7 +2744,8 @@
             39.88
           ]
         }
-      ]
+      ],
+      "force": "us"
     },
     {
       "id": "us-cav-5",
@@ -2532,7 +2772,8 @@
             39.84
           ]
         }
-      ]
+      ],
+      "force": "us"
     },
     {
       "id": "us-cav",
@@ -2559,7 +2800,8 @@
           ]
         }
       ],
-      "remainder": true
+      "remainder": true,
+      "force": "us"
     },
     {
       "id": "us-mar",
@@ -2585,7 +2827,8 @@
             40.06
           ]
         }
-      ]
+      ],
+      "force": "us"
     },
     {
       "id": "rok-3",
@@ -2611,7 +2854,8 @@
             40.06
           ]
         }
-      ]
+      ],
+      "force": "rok"
     },
     {
       "id": "us-24",
@@ -2638,7 +2882,8 @@
           ]
         }
       ],
-      "remainder": true
+      "remainder": true,
+      "force": "us"
     },
     {
       "id": "us-24-lead",
@@ -2665,7 +2910,8 @@
             39.78
           ]
         }
-      ]
+      ],
+      "force": "us"
     }
   ]
 }

@@ -52,15 +52,16 @@
 
 部队可以带建制：
 
-- `echelon`：`army` 军、`division` 师、`regiment` 团、`battalion` 营、`company` 连。不写时按军处理。
+- `echelon`：`camp` 阵营、`army` 军、`division` 师、`brigade` 旅、`regiment` 团、`battalion` 营、`company` 连。不写时前端按军处理。旅和师出现在同一楼层。
+- `force`：`cpv` 志愿军、`kpa` 朝鲜人民军、`us` 美军、`uk` 英联邦、`rok` 韩军、`un` 联合国军。可省略。它只决定徽标和详情里的力量名称，不改变红蓝阵营色。`side` 仍决定红或蓝。
 - `parentId`：上级单位的 id。上级可以在关键帧里，也可以在 `orders` 里。
 - `schematic`：为 true 时，这是一个粗略占位（例如「韩国军」）。地图放大到比它更细的级别后就藏起来，免得和真正的师、团叠在一起。
 - `remainder`：为 true 时，下级已经拆出一部分，这个标代表剩下没分开记的部队，放大后仍和子单位一起显示。
 - `role`、`sector`：任务和阵地。点单位时出现在侧栏。
 
-没写 `echelon` 时，前端按军处理。后端若写了无法识别的取值，加载会失败。允许的取值只有：`army`、`division`、`regiment`、`battalion`、`company`。
+后端若写了无法识别的 `echelon` 或 `force`，加载会失败。
 
-前端按地图缩放决定最细可画的等级：缩放小于 6.55 为军，小于 7.25 为师，小于 8.05 为团，小于 8.75 为营，其余为连。比这个等级更细的单位不画。某个单位已经有落在该等级内的子孙时，这个上级不画，除非 `remainder` 为真。`schematic` 为真的占位只在自己的等级或更粗的缩放上出现。算法在 `frontend/src/lib/echelon.ts`，说明见 `docs/architecture.md`。
+前端按地图缩放决定最细可画的楼层：小于 6.7 为阵营，小于 7.35 为军，小于 8.05 为师/旅，小于 8.65 为团，小于 9.25 为营，其余为连。比这个楼层更细的单位不画。某个单位已经有落在该楼层内的子孙时，这个上级不画，除非 `remainder` 为真。`schematic` 为真的占位只在自己的等级或更粗的缩放上出现。阵营层因此只留下 `echelon` 为 `camp` 的符号。算法在 `frontend/src/lib/echelon.ts`。
 
 ## orders
 
@@ -99,6 +100,6 @@
 - 战役 `id` 不重复，`phaseId` 必须存在，`start` 不晚于 `end`，`area` 至少三个点
 - 三八线和军事分界线至少两个点；`armisticeVisibleFrom` 是合法日期
 - 部署的必填项、日期顺序、`id` 不重复，以及 `parentId` 必须指向已有部队或另一条部署，见上面的 orders
-- `echelon`、`side` 若出现，必须是模型里列出的取值
+- `echelon`、`side`、`force` 若出现，必须是模型里列出的取值
 
 模型允许额外字段。多出来的键会留在 JSON 里，现有界面会忽略不认识的字段。改完文件要重启后端，`load_campaign` 在进程内缓存第一次的结果。

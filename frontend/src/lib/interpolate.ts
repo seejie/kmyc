@@ -178,6 +178,7 @@ function blendUnits(a: Unit[], b: Unit[], t: number): RenderUnit[] {
         remainder: source.remainder,
         role: source.role,
         sector: source.sector,
+        force: source.force,
       });
     } else if (left) {
       out.push({ ...left, opacity: 1 - t });
@@ -251,6 +252,7 @@ export function unitsFromOrders(orders: Order[] | undefined, iso: string): Rende
       remainder: order.remainder,
       role: order.role,
       sector: order.sector,
+      force: order.force,
     });
   }
   return units;

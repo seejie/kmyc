@@ -1,7 +1,7 @@
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import maplibregl, { type Map } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
-import { echelonLabelForZoom, maxEchelonRank } from "../lib/echelon";
+import { FLOORS, floorForZoom, type FloorId } from "../lib/echelon";
 import { frameAt } from "../lib/interpolate";
 import { buildFlowLayers, buildSceneLayers } from "../map/layers";
 import { createBaseStyle } from "../map/style";
@@ -65,7 +65,8 @@ export function MapStage({
     onSelectUnit,
     onZoom,
   };
-  const [echelonLabel, setEchelonLabel] = useState("军");
+  const [floorId, setFloorId] = useState<FloorId>("camp");
+  const lastFloorRef = useRef<FloorId | "">("");
   const [ready, setReady] = useState(false);
   const [terrainOk, setTerrainOk] = useState(true);
   const modeRef = useRef(mode);
@@ -144,37 +145,40 @@ export function MapStage({
 
     let frame = 0;
     let lastKey = "";
-    let lastRank = -1;
     let baseLayers: ReturnType<typeof buildSceneLayers> = [];
     const tick = (now: number) => {
-      const current = propsRef.current;
-      const view = mapRef.current;
-      const deck = overlayRef.current;
-      if (view && deck && view.isStyleLoaded()) {
-        const zoom = view.getZoom();
-        const showLabels = fontsReady.current;
-        const rank = maxEchelonRank(zoom);
-        if (rank !== lastRank) {
-          lastRank = rank;
-          setEchelonLabel(echelonLabelForZoom(zoom));
-          current.onZoom(zoom);
+      try {
+        const current = propsRef.current;
+        const view = mapRef.current;
+        const deck = overlayRef.current;
+        if (view && deck && view.isStyleLoaded()) {
+          const zoom = view.getZoom();
+          const showLabels = fontsReady.current;
+          const floor = floorForZoom(zoom);
+          if (floor.id !== lastFloorRef.current) {
+            lastFloorRef.current = floor.id;
+            setFloorId(floor.id);
+            current.onZoom(zoom);
+          }
+          const key = `${current.date}|${current.selectedBattleId}|${current.selectedUnitId}|${Math.round(zoom * 4)}|${showLabels ? 1 : 0}`;
+          if (key !== lastKey) {
+            baseLayers = buildSceneLayers(
+              current.campaign,
+              frameAt(current.campaign, current.date),
+              zoom,
+              current.selectedBattleId,
+              showLabels,
+              current.selectedUnitId,
+            );
+            lastKey = key;
+          }
+          const model = frameAt(current.campaign, current.date);
+          deck.setProps({
+            layers: [...baseLayers, ...buildFlowLayers(model.arrows, now, zoom, showLabels)],
+          });
         }
-        const key = `${current.date}|${current.selectedBattleId}|${current.selectedUnitId}|${Math.round(zoom * 4)}|${showLabels ? 1 : 0}`;
-        if (key !== lastKey) {
-          baseLayers = buildSceneLayers(
-            current.campaign,
-            frameAt(current.campaign, current.date),
-            zoom,
-            current.selectedBattleId,
-            showLabels,
-            current.selectedUnitId,
-          );
-          lastKey = key;
-        }
-        const model = frameAt(current.campaign, current.date);
-        deck.setProps({
-          layers: [...baseLayers, ...buildFlowLayers(model.arrows, now, zoom, showLabels)],
-        });
+      } catch (error) {
+        console.error(error);
       }
       frame = requestAnimationFrame(tick);
     };
@@ -284,15 +288,45 @@ export function MapStage({
             三维沙盘
           </button>
         </div>
-        <p className="plate-hint">
-          建制 {echelonLabel}
-          {echelonLabel === "连" ? " · 没有记载的停在上级" : " · 放大看更小单位"}
-        </p>
         {mode === "3d" ? <p className="plate-hint">拖拽旋转，右键调整俯仰</p> : null}
       </div>
+      <div className="floors" role="tablist" aria-label="建制楼层">
+        {FLOORS.map((floor) => (
+          <button
+            key={floor.id}
+            type="button"
+            role="tab"
+            aria-selected={floor.id === floorId}
+            className={floor.id === floorId ? "on" : ""}
+            onClick={() => {
+              const map = mapRef.current;
+              if (!map) return;
+              lastFloorRef.current = floor.id;
+              setFloorId(floor.id);
+              const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+              const center = map.getCenter();
+              map.easeTo({
+                zoom: floor.zoom,
+                center: floor.id === "camp" ? [127.05, 39.15] : [center.lng, center.lat],
+                bearing: modeRef.current === "3d" ? -20 : 0,
+                pitch: modeRef.current === "3d" ? 62 : 0,
+                duration: reduce ? 0 : 900,
+              });
+            }}
+          >
+            <i />
+            {floor.label}
+          </button>
+        ))}
+      </div>
       <ul className="legend">
-        <li><i className="swatch red" />志愿军 / 人民军</li>
+        <li><i className="swatch red" />中朝</li>
         <li><i className="swatch blue" />联合国军</li>
+        <li><b className="badge cpv">志</b>志愿军</li>
+        <li><b className="badge kpa">朝</b>人民军</li>
+        <li><b className="badge us">美</b>美军</li>
+        <li><b className="badge uk">英</b>英联邦</li>
+        <li><b className="badge rok">韩</b>韩军</li>
         <li><i className="swatch sand" />战线</li>
         <li><i className="swatch brass" />三八线</li>
         <li><i className="swatch ivory" />军事分界线</li>

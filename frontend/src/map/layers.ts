@@ -1,6 +1,6 @@
 import type { Layer } from "@deck.gl/core";
 import { PathLayer, PolygonLayer, ScatterplotLayer, TextLayer } from "@deck.gl/layers";
-import { ECHELON_RANK, visibleUnitIds, type Echelon } from "../lib/echelon";
+import { ECHELON_RANK, FORCE_META, visibleUnitIds, type Echelon, type Force } from "../lib/echelon";
 import { battleActive, dashLine, sliceByFraction } from "../lib/interpolate";
 import type { Campaign, LngLat, RenderArrow, RenderModel, RenderUnit, Side } from "../types";
 
@@ -22,13 +22,17 @@ function withAlpha(rgb: [number, number, number], alpha: number): [number, numbe
 }
 
 function markerRadius(echelon?: Echelon | null): number {
-  const rank = echelon ? ECHELON_RANK[echelon] : 0;
-  return [7, 6, 5.2, 4.2, 3.4][rank] ?? 6;
+  const rank = echelon ? ECHELON_RANK[echelon] : 1;
+  return [10, 7.4, 6.2, 5.2, 4.3, 3.5][rank] ?? 6;
 }
 
 function labelSize(echelon?: Echelon | null): number {
-  const rank = echelon ? ECHELON_RANK[echelon] : 0;
-  return [15, 14, 13, 12, 12][rank] ?? 13;
+  const rank = echelon ? ECHELON_RANK[echelon] : 1;
+  return [20, 15, 14, 13, 12, 12][rank] ?? 13;
+}
+
+function forceColor(force?: Force | null): [number, number, number] {
+  return force ? FORCE_META[force].color : [198, 163, 106];
 }
 
 /** Stack labels that would sit on the same spot, and keep the dots on the position. */
@@ -143,6 +147,18 @@ export function buildSceneLayers(
       highlightColor: [198, 163, 106, 48],
     }),
     new ScatterplotLayer<RenderUnit>({
+      id: "unit-rings",
+      data: units.filter((unit) => unit.echelon !== "camp" && unit.force),
+      getPosition: (unit) => unit.position,
+      getFillColor: [0, 0, 0, 0],
+      getLineColor: (unit) => withAlpha(forceColor(unit.force), 220 * unit.opacity),
+      stroked: true,
+      filled: true,
+      lineWidthMinPixels: 2,
+      getRadius: (unit) => markerRadius(unit.echelon) + 3.5,
+      radiusUnits: "pixels",
+    }),
+    new ScatterplotLayer<RenderUnit>({
       id: "unit-marks",
       data: units,
       getPosition: (unit) => unit.position,
@@ -159,12 +175,36 @@ export function buildSceneLayers(
     }),
     ...(labels
       ? [
+    new TextLayer<RenderUnit>({
+      id: "unit-badges",
+      data: units.filter((unit) => unit.echelon !== "camp" && unit.force),
+      getText: (unit) => (unit.force ? FORCE_META[unit.force].mark : ""),
+      getPosition: (unit) => unit.position,
+      getPixelOffset: (unit) => {
+        const [x, y] = offsets.get(unit.id) ?? [12, 0];
+        return [x - 2, y];
+      },
+      getTextAnchor: "end",
+      getAlignmentBaseline: "center",
+      getSize: (unit) => Math.max(11, labelSize(unit.echelon) - 1),
+      sizeUnits: "pixels",
+      getColor: (unit) => withAlpha(forceColor(unit.force), 245 * unit.opacity),
+      fontFamily: FONT,
+      fontWeight: 600,
+      fontSettings: { sdf: true },
+      outlineWidth: 3,
+      outlineColor: [8, 10, 8, 230],
+      characterSet: "auto",
+    }),
     new TextLayer({
       id: "unit-names",
       data: units,
       getText: (unit) => unit.name,
       getPosition: (unit) => unit.position,
-      getPixelOffset: (unit) => offsets.get(unit.id) ?? [12, 0],
+      getPixelOffset: (unit) => {
+        const [x, y] = offsets.get(unit.id) ?? [12, 0];
+        return unit.echelon === "camp" || !unit.force ? [x, y] : [x + 4, y];
+      },
       getTextAnchor: "start",
       getAlignmentBaseline: "center",
       getSize: (unit) => labelSize(unit.echelon),
